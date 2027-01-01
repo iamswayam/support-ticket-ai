@@ -14,6 +14,10 @@ The backend is a FastAPI application.
 - `app/routers/dashboard.py`: dashboard statistics endpoint
 - `tests/`: backend pytest coverage
 
+## Environment
+
+The backend loads `/.env` from the repository root when present. `DATABASE_URL` may point to SQLite or another SQLAlchemy database. Local `.env` files are ignored and must not contain committed credentials.
+
 ## Rules
 
 - APIs use `/api`.

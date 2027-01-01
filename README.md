@@ -2,7 +2,7 @@
 
 A local-first full-stack support-ticket management application for internal teams.
 
-The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. The foundation is implemented and verified. Ticket CRUD, dashboard, and AI business workflows are pending approved implementation milestones.
+The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. Ticket persistence and APIs are implemented; the dashboard UI and AI workflows remain approved future milestones.
 
 ## Documentation
 
@@ -101,6 +101,8 @@ npm run lint
 npm run build
 ```
 
+GitHub Actions runs the same backend lint/tests and frontend lint/build for pushes and pull requests.
+
 ## Environment variables
 
 Root `.env.example`:
@@ -120,4 +122,4 @@ Only LLM configuration is optional for the foundation. Live provider credentials
 - Authentication and authorization are not implemented.
 - External-provider prompts exclude customer name and email.
 - Live provider calls require configured credentials and must not be used in automated tests.
-- Ticket CRUD, dashboard statistics, AI analysis, and AI review/accept workflows are pending their approved milestones.
+- Ticket dashboard UI and AI analysis/review workflows remain pending future approved milestones.
