@@ -4,7 +4,7 @@
 
 - Repository: `D:\ProjectsAI\support-ticket-ai`
 - Branch: `feat/m1-ticket-persistence`
-- Baseline commit: `f02b191` (`chore: establish verified project baseline`)
+- Baseline commit: `48a7f350614649e81b62a0920e8c7bb321370eba` (`chore: establish verified project baseline`)
 - Git state: clean; baseline committed
 - Remote: no remote configured
 - Active milestone: Git workflow established; ready for Milestone 1 review
@@ -38,8 +38,10 @@ Evidence:
 - Live frontend development server: responding
 - Default CORS allowlist includes both `localhost:5173` and `127.0.0.1:5173`
 - `uv run pytest -q`: 2 passed
-- Baseline commit `f02b191` created on `master`
+- Baseline commit `48a7f350614649e81b62a0920e8c7bb321370eba` created on `master`
 - Dedicated branch `feat/m1-ticket-persistence` created locally
+- AI co-author trailers removed from the two unpublished commits
+- Recovery ref `refs/recovery/pre-ai-attribution-rewrite` retained locally
 
 ## Pending milestones
 

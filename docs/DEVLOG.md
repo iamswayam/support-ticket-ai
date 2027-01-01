@@ -147,7 +147,7 @@ Actual repository state:
 
 ```text
 branch before baseline: master
-baseline commit: f02b191
+baseline commit: 48a7f350614649e81b62a0920e8c7bb321370eba
 commit subject: chore: establish verified project baseline
 remote: none configured
 feature branch: feat/m1-ticket-persistence
@@ -161,10 +161,30 @@ Git operations:
 - Ran Ruff, pytest, frontend lint, frontend build, and documentation link verification.
 - Reviewed the staged diff summary and explicit file list.
 - Staged only `.env.example`, `.gitignore`, `.github`, `AGENTS.md`, `README.md`, `backend`, `docs`, `frontend`, `pyproject.toml`, and `uv.lock`.
-- Created baseline commit `f02b191`.
+- Created baseline commit `48a7f350614649e81b62a0920e8c7bb321370eba`.
 - Created local branch `feat/m1-ticket-persistence`.
 
 No remote, push, pull request, merge, or business implementation was performed.
+
+### Commit attribution correction
+
+The repository was verified to contain exactly two unpublished local commits and no remote. A recovery reference was created at `refs/recovery/pre-ai-attribution-rewrite`.
+
+Original and replacement commits:
+
+```text
+f02b19160fbe669ab4366dbe4c75170ba7994d37
+  -> 48a7f350614649e81b62a0920e8c7bb321370eba
+  chore: establish verified project baseline
+
+37f6ef1425e03488a44ba2208a67158009819ea3
+  -> 65603de64f7529a7126e825a520044bfe46e9563
+  docs: record baseline and feature branch
+```
+
+Only the generated `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailers were removed. Human author and committer attribution and commit dates were preserved. Both baseline and feature tree IDs remain unchanged from their original commits.
+
+Persistent instructions now prohibit automatic AI co-author trailers unless explicitly approved.
 
 ### Repository organization and Git workflow
 
