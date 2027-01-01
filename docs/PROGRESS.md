@@ -3,12 +3,12 @@
 ## Current status
 
 - Repository: `D:\ProjectsAI\support-ticket-ai`
-- Branch: `feat/m2-ticket-ui`
+- Branch: `feat/m3-ai-integration`
 - Baseline commit: `48a7f350614649e81b62a0920e8c7bb321370eba`
-- Git state: Milestone 2 changes uncommitted pending commit
+- Git state: Milestone 3 changes uncommitted pending final review
 - Remote: `origin` configured to `iamswayam/support-ticket-ai`
-- Main branch: merged through PR #1 and PR #2
-- Active milestone: Milestone 2, ticket dashboard and management UI
+- Main branch: merged through PR #1, PR #2, and PR #3
+- Active milestone: Milestone 3, AI provider integration and human review
 - Next approved milestone: Milestone 3, AI integration
 
 ## Completed milestones
@@ -48,8 +48,8 @@ Evidence:
 
 1. Ticket persistence and APIs - complete
 2. Post-Milestone-1 review fixes - complete and merged through PR #2
-3. Ticket dashboard and management UI - implementation and browser acceptance complete
-4. AI provider integration and review/accept UI
+3. Ticket dashboard and management UI - complete and merged through PR #3
+4. AI provider integration and review/accept UI - implementation complete pending review
 5. End-to-end verification and final documentation
 
 ## Milestone 1 implementation status
@@ -120,13 +120,35 @@ Verification:
 - Manual browser acceptance: approved and passed.
 - Temporary SQLite database: removed; default application database absent.
 
+## Milestone 3 implementation status
+
+- Groq OpenAI-compatible provider integration.
+- Strict JSON Schema structured output and Pydantic validation.
+- Customer identity excluded from provider prompts.
+- Missing credential, rate-limit, timeout, network, invalid-response, and fallback handling.
+- Candidate-only analyze endpoint; persisted fields require explicit analysis acceptance.
+- Frontend analysis review panel with editable summary/category/priority.
+- Mocked provider tests in CI-compatible backend suite.
+
+Verification:
+
+- Backend provider tests: passed.
+- Backend suite: 34 passed before live smoke.
+- Frontend unit tests: 6 passed.
+- Frontend lint: passed.
+- Frontend build: passed.
+- Live Groq smoke: source `llm`, provider error `none`, synthetic account issue analyzed successfully.
+- Live smoke used a temporary SQLite database and synthetic data.
+- Manual browser acceptance: approved for all eight required checks, including live LLM analysis and persisted human acceptance.
+- Git state: staged Milestone 3 implementation pending final commit.
+
 ## Blockers
 
-- No live LLM credentials have been supplied.
 - Authentication is intentionally deferred.
 - Remote `origin` is configured for `iamswayam/support-ticket-ai`.
-- Human approval and PR merge gates apply before merging the Milestone 2 branch.
+- Live Groq credentials are kept locally in `.env` and are not committed.
+- Human approval and PR merge gates apply before merging the Milestone 3 branch.
 
 ## Next action
 
-Milestone 2 is approved and ready for the final focused commit and PR.
+Milestone 3 implementation is complete pending human review. Stop before commit or PR creation.

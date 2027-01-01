@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from ..analysis import AnalysisResponse, analyze_ticket
 from ..crud import (
     create_ticket,
     get_ticket,
@@ -43,6 +44,14 @@ def get_one(ticket_id: int, db: Session = db_dependency) -> TicketResponse:
     if ticket is None:
         raise HTTPException(status_code=404, detail="Ticket not found")
     return TicketResponse.model_validate(ticket)
+
+
+@router.post("/{ticket_id}/analyze", response_model=AnalysisResponse)
+async def analyze(ticket_id: int, db: Session = db_dependency) -> AnalysisResponse:
+    ticket = get_ticket(db, ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="Ticket not found")
+    return await analyze_ticket(ticket)
 
 
 @router.patch("/{ticket_id}/status", response_model=TicketResponse)

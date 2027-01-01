@@ -58,3 +58,16 @@ export async function updateTicketStatus(ticketId, status) {
     body: JSON.stringify({ status }),
   }))
 }
+
+export async function analyzeTicket(ticketId) {
+  return request(`/api/tickets/${ticketId}/analyze`, {
+    method: 'POST',
+  })
+}
+
+export async function acceptTicketAnalysis(ticketId, payload) {
+  return mapTicket(await request(`/api/tickets/${ticketId}/analysis`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  }))
+}

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  acceptTicketAnalysis,
+  analyzeTicket,
   createTicket,
   fetchDashboardStats,
   fetchTickets,
   updateTicketStatus,
 } from './api/tickets'
 import {
+  CATEGORY_OPTIONS,
   STATUS_OPTIONS,
   PRIORITY_OPTIONS,
   formatApiError,
@@ -141,7 +144,7 @@ function TicketForm({ onCreated }) {
   )
 }
 
-function TicketRow({ ticket, onStatusChange, updating }) {
+function TicketRow({ ticket, onStatusChange, onAnalyze, updating, analyzing }) {
   return (
     <article className="ticket-row">
       <div className="ticket-main">
@@ -159,6 +162,14 @@ function TicketRow({ ticket, onStatusChange, updating }) {
         </div>
       </div>
       <div className="ticket-actions">
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={analyzing}
+          onClick={() => onAnalyze(ticket)}
+        >
+          {analyzing ? 'Analyzing...' : 'Analyze'}
+        </button>
         <label>
           Status
           <select
@@ -179,7 +190,15 @@ function TicketRow({ ticket, onStatusChange, updating }) {
   )
 }
 
-function TicketList({ tickets, onStatusChange, updatingId, loading, error }) {
+function TicketList({
+  tickets,
+  onStatusChange,
+  onAnalyze,
+  updatingId,
+  analyzingId,
+  loading,
+  error,
+}) {
   return (
     <section className="panel ticket-list-panel">
       <div className="panel-heading">
@@ -200,9 +219,82 @@ function TicketList({ tickets, onStatusChange, updatingId, loading, error }) {
             key={ticket.id}
             ticket={ticket}
             onStatusChange={onStatusChange}
+            onAnalyze={onAnalyze}
             updating={updatingId === ticket.id}
+            analyzing={analyzingId === ticket.id}
           />
         ))}
+      </div>
+    </section>
+  )
+}
+
+function AnalysisPanel({
+  ticket,
+  draft,
+  onDraftChange,
+  onAccept,
+  onDiscard,
+  accepting,
+  error,
+}) {
+  if (!ticket) return null
+
+  return (
+    <section className="panel analysis-panel" aria-label="AI analysis review">
+      <div className="panel-heading">
+        <div>
+          <p className="eyebrow">Human review</p>
+          <h2>Analysis for {ticket.title}</h2>
+        </div>
+        <span className={`source-badge source-${draft.source}`}>
+          {draft.source === 'llm' ? 'Groq analysis' : 'Deterministic fallback'}
+        </span>
+      </div>
+      {draft.provider_error ? (
+        <p className="analysis-warning" role="status">{draft.provider_error}</p>
+      ) : null}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <div className="analysis-form">
+        <label className="wide-field">
+          Summary
+          <textarea
+            value={draft.summary}
+            maxLength={500}
+            rows={3}
+            onChange={(event) => onDraftChange({ summary: event.target.value })}
+          />
+        </label>
+        <label>
+          Category
+          <select
+            value={draft.category}
+            onChange={(event) => onDraftChange({ category: event.target.value })}
+          >
+            {CATEGORY_OPTIONS.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Priority
+          <select
+            value={draft.priority}
+            onChange={(event) => onDraftChange({ priority: event.target.value })}
+          >
+            {PRIORITY_OPTIONS.map((priority) => (
+              <option key={priority} value={priority}>{priority}</option>
+            ))}
+          </select>
+        </label>
+        <div className="analysis-actions wide-field">
+          <button type="button" className="secondary-button" onClick={onDiscard} disabled={accepting}>
+            Discard
+          </button>
+          <button type="button" className="primary-button" onClick={onAccept} disabled={accepting || !draft.summary}>
+            {accepting ? 'Saving...' : 'Accept analysis'}
+          </button>
+        </div>
       </div>
     </section>
   )
@@ -219,6 +311,12 @@ export default function App() {
   const [pageError, setPageError] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
   const requestSequence = useRef(0)
+  const [analyzingId, setAnalyzingId] = useState(null)
+  const [analysisTicket, setAnalysisTicket] = useState(null)
+  const [analysisDraft, setAnalysisDraft] = useState(null)
+  const [analysisError, setAnalysisError] = useState('')
+  const [acceptingAnalysis, setAcceptingAnalysis] = useState(false)
+  const analysisSequence = useRef(0)
 
   async function loadData() {
     const sequence = ++requestSequence.current
@@ -305,6 +403,66 @@ export default function App() {
     loadData()
   }
 
+  async function handleAnalyze(ticket) {
+    const sequence = ++analysisSequence.current
+    setAnalyzingId(ticket.id)
+    setAnalysisTicket(ticket)
+    setAnalysisDraft(null)
+    setAnalysisError('')
+    try {
+      const result = await analyzeTicket(ticket.id)
+      if (sequence !== analysisSequence.current) return
+      setAnalysisDraft({
+        summary: result.summary,
+        category: result.category,
+        priority: result.priority,
+        source: result.source,
+        provider_error: result.provider_error,
+      })
+    } catch (error) {
+      if (sequence !== analysisSequence.current) return
+      setAnalysisError(formatApiError(error))
+    } finally {
+      if (sequence === analysisSequence.current) setAnalyzingId(null)
+    }
+  }
+
+  function updateAnalysisDraft(fields) {
+    setAnalysisDraft((current) => current ? { ...current, ...fields } : current)
+  }
+
+  function discardAnalysis() {
+    analysisSequence.current += 1
+    setAnalysisTicket(null)
+    setAnalysisDraft(null)
+    setAnalysisError('')
+  }
+
+  async function acceptAnalysis() {
+    if (!analysisTicket || !analysisDraft) return
+    const summary = analysisDraft.summary.trim()
+    if (!summary || summary.length > 500) {
+      setAnalysisError('Summary must contain between 1 and 500 characters.')
+      return
+    }
+    setAcceptingAnalysis(true)
+    setAnalysisError('')
+    try {
+      await acceptTicketAnalysis(analysisTicket.id, {
+        summary,
+        category: analysisDraft.category,
+        priority: analysisDraft.priority,
+      })
+      setAnalysisTicket(null)
+      setAnalysisDraft(null)
+      await loadData()
+    } catch (error) {
+      setAnalysisError(formatApiError(error))
+    } finally {
+      setAcceptingAnalysis(false)
+    }
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -355,10 +513,29 @@ export default function App() {
             </label>
             <button type="button" className="text-button" onClick={clearFilters}>Clear</button>
           </section>
+          {analysisTicket ? (
+            <AnalysisPanel
+              ticket={analysisTicket}
+              draft={analysisDraft || {
+                summary: '',
+                category: 'Other',
+                priority: 'Low',
+                source: 'fallback',
+                provider_error: null,
+              }}
+              onDraftChange={updateAnalysisDraft}
+              onAccept={acceptAnalysis}
+              onDiscard={discardAnalysis}
+              accepting={acceptingAnalysis}
+              error={analysisError}
+            />
+          ) : null}
           <TicketList
             tickets={tickets}
             onStatusChange={handleStatusChange}
+            onAnalyze={handleAnalyze}
             updatingId={updatingId}
+            analyzingId={analyzingId}
             loading={loading}
             error={pageError}
           />

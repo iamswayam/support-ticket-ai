@@ -249,6 +249,67 @@
   padding: 20px;
 }
 
+.analysis-panel {
+  margin-bottom: 12px;
+  padding: 20px;
+}
+
+.source-badge {
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: #eef2f6;
+  color: #475467;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.source-llm {
+  background: #ecfdf3;
+  color: var(--success);
+}
+
+.analysis-warning {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: var(--warning);
+  font-size: 13px;
+}
+
+.analysis-form {
+  display: grid;
+  grid-template-columns: 180px 180px;
+  gap: 12px;
+}
+
+.analysis-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.analysis-form textarea,
+.analysis-form select {
+  width: 100%;
+  border: 1px solid #cbd3df;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 11px;
+}
+
+.analysis-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .ticket-count {
   min-width: 32px;
   padding: 6px 8px;
@@ -443,6 +504,10 @@
 
   .ticket-actions label {
     width: 100%;
+  }
+
+  .analysis-form {
+    grid-template-columns: 1fr;
   }
 
   .ticket-main > p {

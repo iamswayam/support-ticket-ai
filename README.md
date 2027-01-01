@@ -117,6 +117,14 @@ Root `.env.example`:
 
 Only LLM configuration is optional for the foundation. Live provider credentials are not required for local testing.
 
+Groq defaults:
+
+- `LLM_BASE_URL=https://api.groq.com/openai/v1`
+- `LLM_MODEL=openai/gpt-oss-20b`
+- `LLM_TIMEOUT_SECONDS=15`
+
+Set `LLM_API_KEY` in the local `.env` only. Do not commit credentials.
+
 ## Security and limitations
 
 - SQLite is local/demo persistence and not suitable as-is for high-concurrency or multi-instance production.

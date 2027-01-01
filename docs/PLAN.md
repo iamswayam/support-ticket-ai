@@ -145,7 +145,7 @@ The fallback is deterministic and clearly labeled. It is not presented as an LLM
 
 ### Milestone 1 - Ticket persistence and APIs
 
-Status: complete and merged; post-review corrections pending approval.
+Status: complete and merged through PR #1.
 
 - Implement Ticket model and validation.
 - Implement create/list/detail/status/analysis-accept mutation endpoints.
@@ -154,7 +154,7 @@ Status: complete and merged; post-review corrections pending approval.
 
 ### Milestone 2 - Ticket UI
 
-Status: implementation complete pending human review.
+Status: complete and merged through PR #3.
 
 - Build dashboard cards.
 - Build create and ticket-list workflows.
@@ -162,6 +162,8 @@ Status: implementation complete pending human review.
 - Make layouts responsive.
 
 ### Milestone 3 - AI integration
+
+Status: implementation complete pending human review.
 
 - Implement provider adapter, strict parsing, timeout, fallback, privacy filtering, and candidate endpoint.
 - Implement explicit analysis review/accept UI.

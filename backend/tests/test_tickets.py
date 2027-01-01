@@ -323,3 +323,38 @@ def test_sqlite_ticket_survives_engine_restart(tmp_path) -> None:
         assert persisted.status == TicketStatus.OPEN
 
     second_engine.dispose()
+
+
+def test_analyze_endpoint_is_missing_ticket_read_only(client) -> None:
+    response = client.post("/api/tickets/999/analyze")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Ticket not found"}
+
+
+def test_analyze_endpoint_returns_candidate_without_writing(
+    client,
+    ticket_payload: dict[str, str],
+    monkeypatch,
+) -> None:
+    ticket_id = client.post("/api/tickets", json=ticket_payload).json()["id"]
+
+    async def mock_analyze_ticket(ticket):
+        return {
+            "summary": "Candidate summary",
+            "category": "Account",
+            "priority": "High",
+            "source": "llm",
+            "provider_error": None,
+        }
+
+    monkeypatch.setattr(tickets_router_module, "analyze_ticket", mock_analyze_ticket)
+
+    response = client.post(f"/api/tickets/{ticket_id}/analyze")
+
+    assert response.status_code == 200
+    assert response.json()["source"] == "llm"
+    detail = client.get(f"/api/tickets/{ticket_id}").json()
+    assert detail["summary"] is None
+    assert detail["category"] is None
+    assert detail["priority"] is None

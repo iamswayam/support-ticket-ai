@@ -390,4 +390,59 @@ Temporary SQLite file: removed
 Default application SQLite file: absent
 ```
 
+### Milestone 3 - Groq provider integration
+
+Branch: `feat/m3-ai-integration`
+
+Implemented:
+
+- Provider-neutral analysis service using Groq's OpenAI-compatible chat-completions API.
+- Configured model `openai/gpt-oss-20b` from environment variables.
+- Strict JSON Schema structured output with Pydantic enum and text validation.
+- Deterministic labeled fallback for missing credentials and provider failures.
+- Candidate-only `POST /api/tickets/{id}/analyze` endpoint.
+- Human review and explicit accept UI for summary, category, and priority.
+
+Verification:
+
+```text
+uv run ruff check .
+All checks passed!
+
+uv run pytest -q
+34 passed
+
+npm test
+6 passed
+
+npm run lint
+Passed
+
+npm run build
+Passed
+
+Synthetic Groq live smoke
+source: llm
+provider_error: none
+category: returned by actual provider
+priority: returned by actual provider
+```
+
+Customer name and email were excluded from provider prompts. The live smoke used a temporary SQLite database and synthetic ticket data. The temporary resource was removed and the existing application database was not modified.
+
 Browser acceptance verification was manually approved and confirmed the dashboard, create form, search/filter controls, status updates, loading/error states, and responsive layout.
+
+### Milestone 3 manual browser and live provider verification
+
+Manual browser acceptance was approved after all eight checks passed:
+
+1. Ticket creation and list synchronization.
+2. Live Groq analysis produced a labeled `llm` result.
+3. Summary could be reviewed and edited.
+4. Category could be reviewed and changed.
+5. Priority could be reviewed and changed.
+6. Human acceptance persisted the selected analysis fields.
+7. Discard left persisted ticket analysis unchanged.
+8. Dashboard and ticket state remained synchronized after acceptance.
+
+The live smoke used synthetic ticket data and locally configured credentials. The provider result was verified as `source=llm` rather than `fallback`.
