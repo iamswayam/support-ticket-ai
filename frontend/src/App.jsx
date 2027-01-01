@@ -145,7 +145,7 @@ function TicketForm({ onCreated }) {
   )
 }
 
-function TicketRow({ ticket, onStatusChange, onAnalyze, updating, analyzing }) {
+function TicketRow({ ticket, onStatusChange, onAnalyze, updating, analyzing, accepting }) {
   return (
     <article className="ticket-row">
       <div className="ticket-main">
@@ -166,7 +166,7 @@ function TicketRow({ ticket, onStatusChange, onAnalyze, updating, analyzing }) {
         <button
           type="button"
           className="secondary-button"
-          disabled={analyzing}
+          disabled={analyzing || accepting}
           onClick={() => onAnalyze(ticket)}
         >
           {analyzing ? 'Analyzing...' : 'Analyze'}
@@ -197,6 +197,7 @@ function TicketList({
   onAnalyze,
   updatingId,
   analyzingId,
+  acceptingAnalysis,
   loading,
   error,
 }) {
@@ -223,6 +224,7 @@ function TicketList({
             onAnalyze={onAnalyze}
             updating={updatingId === ticket.id}
             analyzing={analyzingId === ticket.id}
+            accepting={acceptingAnalysis}
           />
         ))}
       </div>
@@ -250,7 +252,14 @@ function AnalysisPanel({
           </div>
           <span className="source-badge">Analyzing...</span>
         </div>
-        <p className="empty-state">Waiting for provider or fallback analysis...</p>
+        {error ? (
+          <>
+            <p className="form-error" role="alert">{error}</p>
+            <button type="button" className="secondary-button" onClick={onDiscard}>Close</button>
+          </>
+        ) : (
+          <p className="empty-state">Waiting for provider or fallback analysis...</p>
+        )}
       </section>
     )
   }
@@ -332,6 +341,9 @@ export default function App() {
   const [analysisError, setAnalysisError] = useState('')
   const [acceptingAnalysis, setAcceptingAnalysis] = useState(false)
   const analysisSequence = useRef(createRequestGuard())
+  const searchFilterRef = useRef('')
+  const statusFilterRef = useRef('')
+  const priorityFilterRef = useRef('')
 
   async function loadData() {
     const sequence = requestSequence.current.begin()
@@ -339,7 +351,11 @@ export default function App() {
     setPageError('')
     try {
       const [ticketRows, dashboardStats] = await Promise.all([
-        fetchTickets(buildTicketQuery({ search, status: statusFilter, priority: priorityFilter })),
+        fetchTickets(buildTicketQuery({
+          search: searchFilterRef.current,
+          status: statusFilterRef.current,
+          priority: priorityFilterRef.current,
+        })),
         fetchDashboardStats(),
       ])
       if (!requestSequence.current.isLatest(sequence)) return
@@ -377,9 +393,11 @@ export default function App() {
     event.preventDefault()
     const nextSearch = searchInput.trim()
     if (nextSearch === search) {
+      searchFilterRef.current = nextSearch
       loadData()
       return
     }
+    searchFilterRef.current = nextSearch
     setLoading(true)
     setSearch(nextSearch)
   }
@@ -392,6 +410,9 @@ export default function App() {
     }
     setLoading(true)
     setSearchInput('')
+    searchFilterRef.current = ''
+    statusFilterRef.current = ''
+    priorityFilterRef.current = ''
     if (!hasAppliedFilters) {
       loadData()
       return
@@ -419,6 +440,7 @@ export default function App() {
   }
 
   async function handleAnalyze(ticket) {
+    if (acceptingAnalysis) return
     const sequence = analysisSequence.current.begin()
     setAnalyzingId(ticket.id)
     setAnalysisTicket(ticket)
@@ -506,6 +528,7 @@ export default function App() {
               Status
               <select value={statusFilter} onChange={(event) => {
                 setLoading(true)
+                statusFilterRef.current = event.target.value
                 setStatusFilter(event.target.value)
               }}>
                 <option value="">All statuses</option>
@@ -518,6 +541,7 @@ export default function App() {
               Priority
               <select value={priorityFilter} onChange={(event) => {
                 setLoading(true)
+                priorityFilterRef.current = event.target.value
                 setPriorityFilter(event.target.value)
               }}>
                 <option value="">All priorities</option>
@@ -545,6 +569,7 @@ export default function App() {
             onAnalyze={handleAnalyze}
             updatingId={updatingId}
             analyzingId={analyzingId}
+            acceptingAnalysis={acceptingAnalysis}
             loading={loading}
             error={pageError}
           />

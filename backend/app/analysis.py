@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -187,15 +188,19 @@ class GroqAnalysisProvider:
                 raise RateLimitError
             if response.status_code >= 400:
                 raise ProviderResponseError
-            await response.aread()
+            received = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(received) + len(chunk) > 65_536:
+                    raise InvalidProviderResponse
+                received.extend(chunk)
             try:
-                data = response.json()
+                data = json.loads(received.decode("utf-8"))
                 content = data["choices"][0]["message"]["content"]
                 if isinstance(content, list):
                     content = "".join(
                         item.get("text", "") for item in content if isinstance(item, dict)
                     )
-                if len(response.content) > 65_536 or not isinstance(content, str):
+                if len(received) > 65_536 or not isinstance(content, str):
                     raise InvalidProviderResponse
                 return AnalysisCandidate.model_validate_json(content)
             except (KeyError, IndexError, TypeError, ValidationError, ValueError) as exc:

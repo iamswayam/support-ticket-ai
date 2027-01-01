@@ -2,7 +2,9 @@
 
 A local-first full-stack support-ticket management application for internal teams.
 
-The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. Ticket persistence, APIs, dashboard statistics, and the ticket-management UI are implemented; AI workflows remain an approved future milestone.
+The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. Milestones 0-3 are implemented: ticket persistence/APIs, dashboard and ticket management UI, Groq AI analysis, and explicit human approval of AI suggestions.
+
+This is a local demonstration application, not a production-authenticated deployment.
 
 ## Documentation
 
@@ -15,16 +17,14 @@ The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. Ticket persistenc
 - [backend/README.md](backend/README.md): backend module
 - [frontend/README.md](frontend/README.md): frontend module
 
-## Current foundation
+## Implemented features
 
-- FastAPI application with `GET /api/health`
-- React/Vite frontend with a backend health indicator
-- SQLite/SQLAlchemy dependency setup
-- Pydantic and email-validator setup
-- Environment configuration templates
-- Ruff and pytest setup
-- npm lint/build setup
-- Secret and generated-data exclusions
+- FastAPI ticket APIs with SQLite/SQLAlchemy persistence
+- Ticket create, list, detail, search, status/priority filters and status updates
+- Dashboard statistics for total, open, resolved and critical tickets
+- Groq-backed structured analysis with a deterministic fallback
+- React dashboard, ticket management and human approval workflow
+- Pydantic validation, environment-only credentials and bounded provider responses
 
 ## Prerequisites
 
@@ -104,6 +104,35 @@ npm run build
 
 GitHub Actions runs the same backend lint/tests and frontend lint/build for pushes and pull requests.
 
+## API endpoints
+
+- `POST /api/tickets`
+- `GET /api/tickets?search=&status=&priority=`
+- `GET /api/tickets/{id}`
+- `PATCH /api/tickets/{id}/status`
+- `POST /api/tickets/{id}/analyze`
+- `PATCH /api/tickets/{id}/analysis`
+- `GET /api/dashboard/stats`
+- `GET /api/health`
+
+## Architecture and data flow
+
+- React renders the dashboard, ticket form, filters, status controls, and AI review panel.
+- The frontend calls FastAPI REST endpoints through a small fetch wrapper.
+- FastAPI validates requests with Pydantic and delegates persistence to SQLAlchemy.
+- SQLite stores tickets; Groq analysis sends only bounded title/description text and never persists candidate fields automatically.
+- User acceptance calls the separate analysis PATCH endpoint before category, priority, and summary are stored.
+
+## Demonstration
+
+1. Start the backend and frontend with the commands above.
+2. Create a synthetic ticket with a public example email.
+3. Confirm dashboard totals and open-ticket status.
+4. Use title/customer search and status/priority filters.
+5. Select Analyze, review the provider/fallback result, edit if needed, and select Accept analysis.
+6. Change status and confirm dashboard/list synchronization.
+7. Stop or disconnect the provider to verify fallback/failed-analysis messaging.
+
 ## Environment variables
 
 Root `.env.example`:
@@ -115,7 +144,7 @@ Root `.env.example`:
 - `LLM_MODEL`
 - `LLM_TIMEOUT_SECONDS`
 
-Only LLM configuration is optional for the foundation. Live provider credentials are not required for local testing.
+LLM configuration is optional for local testing. Live provider credentials are not required for mock tests or the deterministic fallback.
 
 Groq defaults:
 
@@ -125,10 +154,15 @@ Groq defaults:
 
 Set `LLM_API_KEY` in the local `.env` only. Do not commit credentials.
 
+`DATABASE_URL` may point to a SQLite file or another SQLAlchemy-compatible database. For local setup, the default is `sqlite:///./support-ticket-ai.db`.
+
 ## Security and limitations
 
 - SQLite is local/demo persistence and not suitable as-is for high-concurrency or multi-instance production.
 - Authentication and authorization are not implemented.
 - External-provider prompts exclude customer name and email.
 - Live provider calls require configured credentials and must not be used in automated tests.
-- Ticket dashboard UI and AI analysis/review workflows remain pending future approved milestones.
+- Authentication and authorization remain intentionally deferred for local demonstration use.
+- Provider redaction is heuristic and not a complete PII classification system.
+- Python vulnerability scanning is not yet configured; CI distinguishes dependency consistency from vulnerability assessment.
+- Live provider availability depends on credentials, network, model support and rate limits.
