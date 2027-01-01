@@ -232,3 +232,42 @@ def test_service_maps_provider_failures_to_labeled_fallback(monkeypatch) -> None
 
         assert result.source == "fallback"
         assert result.provider_error == provider_error
+
+
+def test_groq_response_body_over_limit_is_rejected_during_stream() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"content-length": "70000"},
+            content=b"x" * 70000,
+        )
+
+    provider = GroqAnalysisProvider(
+        ProviderConfig("test-key", "https://example.test/v1", "openai/gpt-oss-20b", 5),
+        transport=httpx.MockTransport(handler),
+    )
+
+    try:
+        run(provider.analyze("Synthetic large response", "Response size test"))
+        raise AssertionError("Expected oversized response")
+    except InvalidProviderResponse:
+        pass
+
+
+def test_stream_chunks_over_limit_are_rejected_without_content_length() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            stream=httpx.ByteStream(b"x" * 70000),
+        )
+
+    provider = GroqAnalysisProvider(
+        ProviderConfig("test-key", "https://example.test/v1", "openai/gpt-oss-20b", 5),
+        transport=httpx.MockTransport(handler),
+    )
+
+    try:
+        run(provider.analyze("Synthetic chunked response", "Chunk size test"))
+        raise AssertionError("Expected oversized streamed response")
+    except InvalidProviderResponse:
+        pass

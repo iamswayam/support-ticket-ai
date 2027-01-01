@@ -162,18 +162,17 @@ Status: complete and merged through PR #3.
 - Make layouts responsive.
 
 ### Milestone 3 - AI integration
-
-Status: implementation complete pending human review.
+Status: complete and merged through PR #4.
 
 - Implement provider adapter, strict parsing, timeout, fallback, privacy filtering, and candidate endpoint.
 - Implement explicit analysis review/accept UI.
 - Test provider failure and candidate persistence behavior.
 
 ### Milestone 4 - Documentation and review
-
 - Complete setup and architecture documentation.
 - Verify end-to-end core workflows.
 - Record known limitations and actual test evidence.
+- Status: complete on `fix/final-delivery`; awaiting final commit approval.
 
 ## 7. Acceptance criteria
 
