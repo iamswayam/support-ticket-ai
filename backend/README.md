@@ -18,6 +18,8 @@ The backend is a FastAPI application.
 
 The backend loads `/.env` from the repository root when present. `DATABASE_URL` may point to SQLite or another SQLAlchemy database. Local `.env` files are ignored and must not contain committed credentials.
 
+AI analysis reads `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_TIMEOUT_SECONDS` from environment variables. Provider calls receive only ticket title and complaint description.
+
 ## Rules
 
 - APIs use `/api`.

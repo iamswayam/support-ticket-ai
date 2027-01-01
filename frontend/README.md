@@ -4,6 +4,8 @@ The React/Vite frontend implements the Milestone 2 dashboard and ticket-manageme
 
 It displays dashboard counts, creates tickets, searches and filters tickets, and updates ticket status through the existing REST API.
 
+Each ticket can request AI analysis. Results appear in a review panel and persist only after Accept analysis is selected.
+
 ## Structure
 
 - `src/App.jsx`: dashboard and ticket-management workflows

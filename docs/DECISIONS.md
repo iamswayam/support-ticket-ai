@@ -163,6 +163,23 @@ Reason:
 - It is the smallest automated quality gate matching the repository's existing tools.
 - It adds no runtime dependency and does not introduce deployment or release automation.
 
+## AD-015: Groq structured provider and deterministic fallback
+
+Decision:
+
+Use Groq's OpenAI-compatible chat-completions API with `openai/gpt-oss-20b`, strict JSON Schema, Pydantic validation, and a labeled deterministic fallback.
+
+Reason:
+
+- Structured output reduces parsing ambiguity and supports enum/text constraints.
+- Groq is accessed through the existing HTTPX dependency and environment-only configuration.
+- Customer name and email are omitted from provider prompts.
+- Explicit fallback labels keep provider failures from breaking ticket workflows.
+
+Trade-off:
+
+Live provider availability depends on credentials, network, model support, and rate limits. Provider failures are surfaced as fallback candidates rather than stored automatically.
+
 ## AD-012: Isolated test and smoke databases
 
 Decision:

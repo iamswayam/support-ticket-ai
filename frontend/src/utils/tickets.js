@@ -1,5 +1,6 @@
 export const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved']
 export const PRIORITY_OPTIONS = ['Low', 'Medium', 'High', 'Critical']
+export const CATEGORY_OPTIONS = ['Technical', 'Billing', 'Account', 'Other']
 
 export function buildTicketQuery({ search = '', status = '', priority = '' } = {}) {
   const params = new URLSearchParams()
