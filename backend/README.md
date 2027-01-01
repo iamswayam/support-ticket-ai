@@ -6,7 +6,12 @@ The backend is a FastAPI application.
 
 - `app/main.py`: application setup and `/api/health`
 - `app/config.py`: environment-backed CORS configuration
-- `app/` future modules: SQLAlchemy models, Pydantic schemas, ticket CRUD, dashboard, and AI analysis
+- `app/database.py`: SQLAlchemy engine and session dependency
+- `app/models.py`: ticket enums, constraints, indexes, and timestamps
+- `app/schemas.py`: Pydantic ticket and dashboard contracts
+- `app/crud.py`: database operations
+- `app/routers/tickets.py`: ticket REST endpoints
+- `app/routers/dashboard.py`: dashboard statistics endpoint
 - `tests/`: backend pytest coverage
 
 ## Rules

@@ -139,3 +139,15 @@ Reason:
 - The repository is newly initialized and has no existing commit history.
 - A baseline commit preserves the verified foundation and makes subsequent milestone diffs reviewable.
 - Remote push, pull requests, merge, and branch deletion remain outside this task.
+
+## AD-012: Isolated test and smoke databases
+
+Decision:
+
+Use in-memory SQLite for pytest and a dedicated temporary SQLite file for live HTTP smoke testing.
+
+Reason:
+
+- Tests and smoke data must never create or modify the default application database.
+- Temporary resources are bounded to verification and can be cleaned explicitly.
+- This preserves existing application data and makes tests reproducible.

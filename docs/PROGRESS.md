@@ -3,10 +3,11 @@
 ## Current status
 
 - Repository: `D:\ProjectsAI\support-ticket-ai`
-- Branch: `master`
-- Git state: no commits; foundation and documentation files untracked
+- Branch: `feat/m1-ticket-persistence`
+- Baseline commit: `48a7f350614649e81b62a0920e8c7bb321370eba` (`chore: establish verified project baseline`)
+- Git state: clean; baseline committed
 - Remote: no remote configured
-- Active milestone: documentation and persistent context complete
+- Active milestone: Git workflow established; ready for Milestone 1 review
 - Next approved milestone: Milestone 1, ticket persistence and APIs
 
 ## Completed milestones
@@ -37,20 +38,49 @@ Evidence:
 - Live frontend development server: responding
 - Default CORS allowlist includes both `localhost:5173` and `127.0.0.1:5173`
 - `uv run pytest -q`: 2 passed
+- Baseline commit `48a7f350614649e81b62a0920e8c7bb321370eba` created on `master`
+- Dedicated branch `feat/m1-ticket-persistence` created locally
+- AI co-author trailers removed from the two unpublished commits
+- Recovery ref `refs/recovery/pre-ai-attribution-rewrite` retained locally
 
 ## Pending milestones
 
-1. Ticket persistence and APIs
+1. Ticket persistence and APIs - implemented; final commit pending review
 2. Ticket dashboard and management UI
 3. AI provider integration and review/accept UI
 4. End-to-end verification and final documentation
+
+## Milestone 1 implementation status
+
+Implementation complete on `feat/m1-ticket-persistence`; checkpoint commit `e3393bb` created locally.
+
+- Ticket SQLAlchemy model and SQLite constraints
+- Pydantic create/status/analysis request models
+- Create, list/detail, status update, and accepted-analysis update APIs
+- Combined title/customer-name search and status/priority filters
+- Dashboard aggregate endpoint
+- Isolated in-memory integration tests
+
+Verification:
+
+- Ruff: passed
+- Milestone 1 pytest: 22 passed
+- Live create: passed
+- Live list/search: passed
+- Live status update: passed
+- Live accepted-analysis update: passed
+- Live dashboard stats: passed
+- Live missing-ticket 404: passed
+- Isolated SQLite live smoke: passed
+- Default application SQLite file: absent after smoke cleanup
 
 ## Blockers
 
 - No live LLM credentials have been supplied.
 - Authentication is intentionally deferred.
-- The repository has no commits; branch/commit workflow can be established after maintainer direction.
+- No remote repository is configured.
+- Human approval and PR merge gates are not applicable until a pull request is requested.
 
 ## Next action
 
-Stop for review. Implement ticket persistence/APIs only after the maintainer approves Milestone 1.
+Stop for review. Implement ticket persistence/APIs only after the maintainer approves starting Milestone 1 on `feat/m1-ticket-persistence`.

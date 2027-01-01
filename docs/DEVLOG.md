@@ -141,6 +141,120 @@ Documentation relative links
 Passed
 ```
 
+### Milestone 1 - Ticket persistence and APIs
+
+Affected files:
+
+- `backend/app/database.py`
+- `backend/app/models.py`
+- `backend/app/schemas.py`
+- `backend/app/crud.py`
+- `backend/app/routers/__init__.py`
+- `backend/app/routers/tickets.py`
+- `backend/app/routers/dashboard.py`
+- `backend/app/main.py`
+- `backend/tests/conftest.py`
+- `backend/tests/test_health.py`
+- `backend/tests/test_tickets.py`
+- `backend/README.md`
+
+Implemented:
+
+- SQLAlchemy Ticket model with status, priority, category, summary, timestamps, constraints, and indexes.
+- SQLite session management and `create_all()` startup.
+- Pydantic create, status, accepted-analysis, ticket response, and dashboard response models.
+- Create/list/detail/status/accepted-analysis APIs.
+- Case-insensitive title/customer-name search and combined status/priority filters.
+- Dashboard aggregate counts.
+- In-memory isolated tests for validation, CRUD operations, filtering, status updates, accepted analysis, and dashboard counts.
+
+Verification commands and actual results:
+
+```text
+uv run ruff check .
+All checks passed!
+
+uv run pytest backend/tests/test_health.py backend/tests/test_tickets.py -q
+22 passed
+
+Live backend smoke sequence
+Create: HTTP 201
+List/search: 1 matching ticket
+Status update: Resolved
+Accepted analysis: persistence confirmed
+Dashboard: {"total":1,"open":0,"resolved":1,"critical":0}
+Missing ticket: HTTP 404
+```
+
+The review isolated live smoke verification in a system-temporary SQLite file. It was removed after verification. The default repository SQLite file was absent after cleanup and was never used for ticket smoke rows.
+
+Unresolved:
+
+- No live LLM credentials or provider implementation; this milestone does not add provider calls.
+- The frontend ticket workflows and AI review UI remain for later milestones.
+- Authentication remains intentionally deferred.
+
+### Milestone 1 checkpoint
+
+The implementation passed the source review and was committed locally as `e3393bb` on `feat/m1-ticket-persistence`.
+
+Verification before commit:
+
+- Ruff: passed.
+- Focused backend tests: 22 passed.
+- Documentation links: passed.
+- Diff whitespace: passed.
+- Live HTTP smoke: passed using a dedicated temporary SQLite database.
+- Default application SQLite file: absent after smoke cleanup.
+- Staged secret/artifact scan: no secrets or generated runtime data staged.
+
+No push or merge was performed.
+
+### Baseline commit and feature branch
+
+Actual repository state:
+
+```text
+branch before baseline: master
+baseline commit: 48a7f350614649e81b62a0920e8c7bb321370eba
+commit subject: chore: establish verified project baseline
+remote: none configured
+feature branch: feat/m1-ticket-persistence
+```
+
+Git operations:
+
+- Reviewed `git status -sb`, `git status --porcelain=v1`, branch, history, and remotes.
+- Confirmed there was no existing commit or remote.
+- Verified `.env`, `.venv`, database files, `node_modules`, and `frontend/dist` are ignored.
+- Ran Ruff, pytest, frontend lint, frontend build, and documentation link verification.
+- Reviewed the staged diff summary and explicit file list.
+- Staged only `.env.example`, `.gitignore`, `.github`, `AGENTS.md`, `README.md`, `backend`, `docs`, `frontend`, `pyproject.toml`, and `uv.lock`.
+- Created baseline commit `48a7f350614649e81b62a0920e8c7bb321370eba`.
+- Created local branch `feat/m1-ticket-persistence`.
+
+No remote, push, pull request, merge, or business implementation was performed.
+
+### Commit attribution correction
+
+The repository was verified to contain exactly two unpublished local commits and no remote. A recovery reference was created at `refs/recovery/pre-ai-attribution-rewrite`.
+
+Original and replacement commits:
+
+```text
+f02b19160fbe669ab4366dbe4c75170ba7994d37
+  -> 48a7f350614649e81b62a0920e8c7bb321370eba
+  chore: establish verified project baseline
+
+37f6ef1425e03488a44ba2208a67158009819ea3
+  -> 65603de64f7529a7126e825a520044bfe46e9563
+  docs: record baseline and feature branch
+```
+
+Only the generated `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailers were removed. Human author and committer attribution and commit dates were preserved. Both baseline and feature tree IDs remain unchanged from their original commits.
+
+Persistent instructions now prohibit automatic AI co-author trailers unless explicitly approved.
+
 ### Repository organization and Git workflow
 
 The supporting architecture, planning, progress, decisions, and development history documentation is organized under `docs/` to avoid redundant root-level planning files. Root [AGENTS.md](../AGENTS.md), [README.md](../README.md), and [.github/copilot-instructions.md](../.github/copilot-instructions.md) remain repository entry points.

@@ -34,6 +34,9 @@ Verify assumptions against the repository rather than trusting this file or prio
 
 ## Git workflow
 
+- Never add `Co-authored-by`, assistant, AI, Copilot, or automated-author attribution to commit messages unless the maintainer explicitly requests or approves it.
+- Preserve genuine human author and committer attribution when rewriting or creating commits.
+- Git tooling and coding agents must not generate or append co-author trailers by default.
 - New implementation work must use a dedicated branch; never implement business features on `master`.
 - Use `feat/<milestone-or-topic>` for features and `fix/<milestone-or-topic>` for fixes.
 - Before editing, inspect `git status --short` and avoid unrelated uncommitted files.

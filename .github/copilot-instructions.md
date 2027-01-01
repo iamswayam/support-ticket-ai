@@ -13,3 +13,4 @@ Before implementation:
 7. Do not implement on `master`; use a dedicated `feat/` or `fix/` branch.
 8. Review diffs, run relevant checks, stage explicit paths, and create focused commits.
 9. Do not push, merge, open pull requests, or create remote resources unless explicitly approved.
+10. Never add AI, Copilot, assistant, or other automated co-author attribution to commit messages unless the maintainer explicitly requests or approves it.
