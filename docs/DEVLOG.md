@@ -141,6 +141,31 @@ Documentation relative links
 Passed
 ```
 
+### Baseline commit and feature branch
+
+Actual repository state:
+
+```text
+branch before baseline: master
+baseline commit: f02b191
+commit subject: chore: establish verified project baseline
+remote: none configured
+feature branch: feat/m1-ticket-persistence
+```
+
+Git operations:
+
+- Reviewed `git status -sb`, `git status --porcelain=v1`, branch, history, and remotes.
+- Confirmed there was no existing commit or remote.
+- Verified `.env`, `.venv`, database files, `node_modules`, and `frontend/dist` are ignored.
+- Ran Ruff, pytest, frontend lint, frontend build, and documentation link verification.
+- Reviewed the staged diff summary and explicit file list.
+- Staged only `.env.example`, `.gitignore`, `.github`, `AGENTS.md`, `README.md`, `backend`, `docs`, `frontend`, `pyproject.toml`, and `uv.lock`.
+- Created baseline commit `f02b191`.
+- Created local branch `feat/m1-ticket-persistence`.
+
+No remote, push, pull request, merge, or business implementation was performed.
+
 ### Repository organization and Git workflow
 
 The supporting architecture, planning, progress, decisions, and development history documentation is organized under `docs/` to avoid redundant root-level planning files. Root [AGENTS.md](../AGENTS.md), [README.md](../README.md), and [.github/copilot-instructions.md](../.github/copilot-instructions.md) remain repository entry points.

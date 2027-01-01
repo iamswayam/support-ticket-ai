@@ -3,10 +3,11 @@
 ## Current status
 
 - Repository: `D:\ProjectsAI\support-ticket-ai`
-- Branch: `master`
-- Git state: no commits; foundation and documentation files untracked
+- Branch: `feat/m1-ticket-persistence`
+- Baseline commit: `f02b191` (`chore: establish verified project baseline`)
+- Git state: clean; baseline committed
 - Remote: no remote configured
-- Active milestone: documentation and persistent context complete
+- Active milestone: Git workflow established; ready for Milestone 1 review
 - Next approved milestone: Milestone 1, ticket persistence and APIs
 
 ## Completed milestones
@@ -37,6 +38,8 @@ Evidence:
 - Live frontend development server: responding
 - Default CORS allowlist includes both `localhost:5173` and `127.0.0.1:5173`
 - `uv run pytest -q`: 2 passed
+- Baseline commit `f02b191` created on `master`
+- Dedicated branch `feat/m1-ticket-persistence` created locally
 
 ## Pending milestones
 
@@ -49,8 +52,9 @@ Evidence:
 
 - No live LLM credentials have been supplied.
 - Authentication is intentionally deferred.
-- The repository has no commits; branch/commit workflow can be established after maintainer direction.
+- No remote repository is configured.
+- Human approval and PR merge gates are not applicable until a pull request is requested.
 
 ## Next action
 
-Stop for review. Implement ticket persistence/APIs only after the maintainer approves Milestone 1.
+Stop for review. Implement ticket persistence/APIs only after the maintainer approves starting Milestone 1 on `feat/m1-ticket-persistence`.
