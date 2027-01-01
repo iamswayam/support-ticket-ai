@@ -1,12 +1,16 @@
 # Frontend
 
-The React/Vite frontend provides the initial foundation health screen. It calls `GET /api/health` and displays backend connectivity.
+The React/Vite frontend implements the Milestone 2 dashboard and ticket-management UI.
+
+It displays dashboard counts, creates tickets, searches and filters tickets, and updates ticket status through the existing REST API.
 
 ## Structure
 
-- `src/App.jsx`: foundation UI and health state
-- `src/api/health.js`: backend health fetch wrapper
-- `src/App.css`: foundation styles
+- `src/App.jsx`: dashboard and ticket-management workflows
+- `src/api/tickets.js`: ticket and dashboard API wrapper
+- `src/utils/tickets.js`: query and form helpers
+- `src/utils/tickets.test.js`: Node-based helper tests
+- `src/App.css`: responsive application styles
 - `src/main.jsx`: React entry point
 
 ## Development
@@ -22,8 +26,7 @@ Set `VITE_API_BASE_URL` in `.env` when the backend origin differs from `http://l
 
 ```powershell
 npm run lint
+npm test
 npm run build
 npm run preview
 ```
-
-The foundation does not yet implement ticket CRUD, dashboard cards, filters, or AI review UI.

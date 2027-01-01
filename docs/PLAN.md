@@ -154,6 +154,8 @@ Status: complete and merged; post-review corrections pending approval.
 
 ### Milestone 2 - Ticket UI
 
+Status: implementation complete pending human review.
+
 - Build dashboard cards.
 - Build create and ticket-list workflows.
 - Add search/filter/status controls.

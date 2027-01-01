@@ -2,7 +2,7 @@
 
 A local-first full-stack support-ticket management application for internal teams.
 
-The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. Ticket persistence and APIs are implemented; the dashboard UI and AI workflows remain approved future milestones.
+The project uses FastAPI, SQLAlchemy, SQLite, React, and Vite. Ticket persistence, APIs, dashboard statistics, and the ticket-management UI are implemented; AI workflows remain an approved future milestone.
 
 ## Documentation
 
@@ -98,6 +98,7 @@ Frontend:
 ```powershell
 cd frontend
 npm run lint
+npm test
 npm run build
 ```
 
