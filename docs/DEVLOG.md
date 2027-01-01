@@ -315,3 +315,79 @@ Passed
 ```
 
 No live external API credentials were used. No application database was deleted or modified by tests or review verification.
+
+### Milestone 2 - Ticket dashboard and management UI
+
+Branch: `feat/m2-ticket-ui`
+
+Affected files:
+
+- `frontend/src/App.jsx`
+- `frontend/src/App.css`
+- `frontend/src/index.css`
+- `frontend/src/api/tickets.js`
+- `frontend/src/utils/tickets.js`
+- `frontend/src/utils/tickets.test.js`
+- `frontend/package.json`
+- `frontend/README.md`
+- `.github/workflows/ci.yml`
+- `docs/PLAN.md`
+- `docs/PROGRESS.md`
+- `docs/DEVLOG.md`
+- `README.md`
+
+Implemented:
+
+- Four-card dashboard for total, open, resolved, and critical tickets.
+- Responsive create-ticket form with bounded and accessible validation.
+- Ticket list with title/customer search and status/priority filters.
+- Inline status updates.
+- Loading, empty, API, and validation error states.
+- Native React state and fetch wrapper with no new UI dependency.
+- Node-based tests for search query, validation, API-error, and timestamp helpers.
+
+Verification commands and actual results:
+
+```text
+npm test
+6 tests passed
+
+npm run lint
+Passed
+
+npm run build
+Passed
+
+uv run ruff check .
+All checks passed!
+
+uv run pytest -q
+25 passed
+
+git diff --check
+Passed
+```
+
+Git state synchronized with:
+
+- PR #1 merged Milestone 1.
+- PR #2 merged review fixes.
+- `main` advanced to merge commit `b445d38`.
+- Milestone 2 active on `feat/m2-ticket-ui`.
+
+No live LLM credentials or AI-analysis UI were used or implemented.
+
+Live Milestone 2 smoke verification:
+
+```text
+Backend health: {"status":"ok"}
+Ticket create: HTTP 201
+Search/filter: 1 matching ticket
+Status update: Resolved
+Dashboard: {"total":1,"open":0,"resolved":1,"critical":0}
+Frontend development server: responding
+Temporary SQLite file: removed
+Default application SQLite file: absent
+```
+
+Browser acceptance verification was manually approved and confirmed the dashboard, create form, search/filter controls, status updates, loading/error states, and responsive layout.
