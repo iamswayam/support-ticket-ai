@@ -180,6 +180,22 @@ Trade-off:
 
 Live provider availability depends on credentials, network, model support, and rate limits. Provider failures are surfaced as fallback candidates rather than stored automatically.
 
+## AD-16: Post-audit provider and frontend bounds
+
+Decision:
+
+Redact likely sensitive values, isolate untrusted ticket text, cap provider response size/output, validate whitespace, and sequence frontend async responses.
+
+Reason:
+
+- Ticket titles/descriptions may contain PII or prompt-injection text.
+- Provider responses are untrusted until Pydantic validation.
+- Async and UI race paths must not apply stale or premature fallback state.
+
+Accepted limitation:
+
+Regex-based redaction is not a substitute for policy classification or general PII discovery. Human review and provider consent remain required for real customer data.
+
 ## AD-012: Isolated test and smoke databases
 
 Decision:

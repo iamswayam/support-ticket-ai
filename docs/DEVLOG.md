@@ -410,10 +410,10 @@ uv run ruff check .
 All checks passed!
 
 uv run pytest -q
-34 passed
+36 passed
 
 npm test
-6 passed
+7 passed
 
 npm run lint
 Passed
@@ -446,3 +446,50 @@ Manual browser acceptance was approved after all eight checks passed:
 8. Dashboard and ticket state remained synchronized after acceptance.
 
 The live smoke used synthetic ticket data and locally configured credentials. The provider result was verified as `source=llm` rather than `fallback`.
+
+### Post-Milestone-3 architecture audit
+
+Post-audit corrections and verification:
+
+- Provider prompts now isolate ticket title and description inside untrusted delimiters.
+- Ticket title and description are bounded and redacted for email, phone, card/account, SSN, IP, secret, customer-name, and name-labeled values before provider transmission.
+- Structured provider responses are limited by response-body size and bounded tokens/timeouts.
+- `AnalysisCandidate` strips and rejects whitespace-only summaries.
+- Async analysis database lookup is offloaded through FastAPI threadpool.
+- Frontend stale-response guards cover list/filter and analysis requests.
+- Pending analysis no longer shows a fallback source label before provider/fallback resolution.
+- CI verifies the lockfile, installed Python dependency consistency, frontend tests, frontend production dependency audit, backend Ruff/tests, and frontend lint/build.
+- Post-audit synthetic Groq smoke returned `source=llm`, `provider_error=none`, category `Account`, and priority `High`.
+- Existing application data and credentials were not modified or exposed.
+- Browser acceptance verified live provider analysis, human acceptance, persisted category/priority/summary, status update, and dashboard synchronization using a temporary SQLite database.
+- Browser and live smoke default database checks were performed read-only or against explicitly isolated temporary resources.
+
+### Remaining verification gaps
+
+Default database investigation:
+
+- The browser acceptance ticket was created in an explicitly isolated temporary database and did not appear in the default database.
+- A later read of the default database showed rows for `Delivery Issue`, `Dispatch Issue`, and `Duplicate payment charged`.
+- The third row is identified by its timestamp and synthetic title/identity as from a prior live HTTP smoke or test, not the browser acceptance ticket.
+- Existing database records were not deleted or modified.
+
+Test isolation correction:
+
+- Tests set `DATABASE_URL=sqlite+pysqlite:///:memory:` before app imports.
+- `isolate_database` is now an autouse fixture.
+- The test suite verifies that the application database engine uses `:memory:`.
+- A subprocess test verifies that an explicit `DATABASE_URL` is reported as the effective database path.
+
+Actual process restart:
+
+- Process 1 wrote ticket ID 1 to a uniquely created temporary SQLite database.
+- The effective engine path was printed and confirmed as the same temporary database.
+- Process 1 was stopped.
+- Process 2 started with the same database URL.
+- Process 2 read the same ID and title successfully, proving persistence across application processes.
+- The temporary database directory was removed; the default database was preserved.
+
+Concurrency verification:
+
+- Frontend request guards are covered by unit tests for stale filter, analysis, status and acceptance refresh sequences.
+- Backend concurrent status and analysis mutations are tested against independent ticket fields.

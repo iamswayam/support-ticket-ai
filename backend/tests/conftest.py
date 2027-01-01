@@ -13,6 +13,12 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 
+@pytest.fixture(autouse=True)
+def isolate_database(monkeypatch) -> Iterator[None]:
+    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    yield
+
+
 @pytest.fixture
 def db_session() -> Iterator[Session]:
     engine = create_engine(
