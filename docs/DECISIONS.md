@@ -1,0 +1,141 @@
+# Support Ticket AI - Architecture Decisions
+
+## AD-001: FastAPI for REST APIs
+
+Decision:
+
+Use FastAPI with Pydantic and uvicorn.
+
+Reason:
+
+- Native Python and asynchronous API support.
+- Automatic request validation and OpenAPI generation.
+- Small framework footprint suitable for a 90-minute implementation.
+
+Alternative considered:
+
+Flask. Flask is simple but requires more manual validation and API schema setup.
+
+## AD-002: SQLAlchemy and SQLite
+
+Decision:
+
+Use SQLAlchemy with SQLite and initial `create_all()` startup.
+
+Reason:
+
+- Local persistence with minimal setup.
+- SQLAlchemy provides clean repository/domain separation.
+- SQLite is sufficient for a demo and single-process use.
+
+Trade-off:
+
+Not suitable for high-concurrency or multi-instance production deployment. Authentication, migrations, and a server database remain future work.
+
+## AD-003: React and Vite
+
+Decision:
+
+Use React 19 with Vite and native component state.
+
+Reason:
+
+- Responsive frontend with rapid local development.
+- Native fetch and React state are sufficient for the approved initial scope.
+- Avoids an unnecessary global state dependency.
+
+## AD-004: Provider-neutral real LLM adapter
+
+Decision:
+
+Implement an OpenAI-compatible chat-completions provider behind a small service interface, with an explicit deterministic fallback.
+
+Reason:
+
+- Supports real credentials without coupling core ticket behavior to a provider.
+- Keeps provider failures nonfatal and testing credential-free.
+- A provider-neutral interface leaves room for a later provider implementation.
+
+Privacy constraint:
+
+LLM prompts contain only title and complaint description, never customer name or email.
+
+## AD-005: Candidate-only AI analysis
+
+Decision:
+
+The analyze endpoint has no database side effect. Only a separate accepted-analysis endpoint persists edited fields.
+
+Reason:
+
+- Satisfies human review/acceptance before AI suggestions affect persisted data.
+- Allows rejected suggestions to leave existing ticket fields unchanged.
+
+## AD-006: Mandatory health endpoint
+
+Decision:
+
+Expose `GET /api/health` as mandatory foundation functionality.
+
+Reason:
+
+- Provides a simple local connectivity and startup check.
+- Separates process availability from future ticket/database functionality.
+
+## AD-007: SQLite text-search approach
+
+Decision:
+
+Do not add ordinary title/customer-name indexes for case-insensitive substring search in the initial implementation.
+
+Reason:
+
+Standard B-tree indexes generally do not improve leading-wildcard `LIKE '%term%'` searches. Status and priority indexes are sufficient for the initial filter workload.
+
+Alternative:
+
+Add SQLite FTS or trigram-specific indexing when search volume requires it.
+
+## AD-008: Dependency policy
+
+Decision:
+
+Keep dependencies limited to FastAPI, SQLAlchemy, Pydantic, email-validator, HTTPX, dotenv, uvicorn, pytest, Ruff, React, and Vite tooling.
+
+Reason:
+
+The foundation and initial requirements do not justify migrations, queues, Docker, authentication, or state-management packages.
+
+## AD-009: Authentication deferred
+
+Decision:
+
+Do not implement authentication in the foundation or early ticket milestones.
+
+Reason:
+
+Authentication is not a stated functional requirement and would add substantial scope. The application is documented as internal/demo-only until a later security milestone.
+
+## AD-010: Flat documentation directory
+
+Decision:
+
+Keep supporting project documentation in a single `docs/` directory.
+
+Reason:
+
+- The repository has no existing documentation convention or committed history.
+- A flat directory avoids unnecessary nesting while preserving distinct architecture, planning, progress, decision, and development-history records.
+- Root `README.md` and `AGENTS.md` remain discoverable entry points.
+
+## AD-011: Baseline-first Git workflow
+
+Decision:
+
+Create one local baseline commit on `master`, then place implementation work on dedicated `feat/` or `fix/` branches.
+
+Reason:
+
+- The repository is newly initialized and has no existing commit history.
+- A baseline commit preserves the verified foundation and makes subsequent milestone diffs reviewable.
+- Remote push, pull requests, merge, and branch deletion remain outside this task.

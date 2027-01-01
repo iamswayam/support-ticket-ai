@@ -1,0 +1,157 @@
+# Support Ticket AI - Development Log
+
+## 2027-01-01
+
+### Documentation and persistent-context setup
+
+Affected files:
+
+- `AGENTS.md`
+- `PLAN.md`
+- `PROGRESS.md`
+- `DEVLOG.md`
+- `DECISIONS.md`
+- `README.md`
+- `.github/copilot-instructions.md`
+- `backend/README.md`
+- `frontend/README.md`
+
+Purpose:
+
+- Preserve the approved architecture and complete the project's persistent engineering context.
+- Separate foundation status from later implementation milestones.
+- Add a coding-agent entry point that references the shared rules.
+
+Verification:
+
+- Repository state and toolchain reviewed with `git status -sb`, `git status --short`, and executable `--version` commands.
+- Existing foundation checks remain part of the source-of-truth evidence.
+
+### Foundation implementation
+
+Affected files:
+
+- `AGENTS.md`
+- `README.md`
+- `.env.example`
+- `.gitignore`
+- `pyproject.toml`
+- `uv.lock`
+- `backend/app/__init__.py`
+- `backend/app/main.py`
+- `backend/app/config.py`
+- `backend/tests/test_health.py`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `frontend/.env.example`
+- `frontend/src/App.jsx`
+- `frontend/src/App.css`
+- `frontend/src/api/health.js`
+- `frontend/README.md`
+
+Implementation:
+
+- Created FastAPI application and mandatory `GET /api/health`.
+- Created React/Vite foundation with backend health connectivity.
+- Installed backend and frontend dependencies using uv and npm.
+- Added Ruff, pytest, environment, and ignore configuration.
+
+Verification commands and actual results:
+
+```text
+git status -sb
+## No commits yet on master
+
+python --version
+Python 3.12.3
+
+uv --version
+uv 0.13.8
+
+node --version
+v26.14.0
+
+npm --version
+11.21.3
+
+git --version
+git version 2.50.0.windows.2
+
+uv run ruff check .
+All checks passed!
+
+uv run pytest -q
+1 passed
+
+npm run lint
+Passed
+
+npm run build
+Passed; Vite 8.4.6 production bundle generated
+
+GET http://127.0.0.1:8000/api/health
+{"status":"ok"}
+
+GET http://127.0.0.1:5173/
+Frontend development page responded
+```
+
+One verification warning:
+
+- The pytest run emitted a Starlette deprecation warning about `TestClient` and HTTPX; the test passed.
+
+Unresolved:
+
+- No live LLM credentials.
+- Authentication intentionally not implemented.
+- Ticket CRUD, dashboard, AI provider, and AI review UI are not implemented.
+
+### Documentation verification and local CORS correction
+
+The documentation milestone found that the live frontend could be started through either `localhost:5173` or `127.0.0.1:5173`, while the default CORS allowlist initially included only `localhost:5173`.
+
+Affected files:
+
+- `.env.example`
+- `backend/app/config.py`
+- `backend/tests/test_health.py`
+- `README.md`
+
+Action:
+
+- Added `http://127.0.0.1:5173` to the default CORS allowlist.
+- Added a pytest assertion for the local frontend origin.
+
+Verification:
+
+```text
+uv run ruff check .
+All checks passed!
+
+uv run pytest -q
+2 passed
+
+GET http://127.0.0.1:8000/api/health
+{"status":"ok"}
+
+GET http://127.0.0.1:5173/
+Frontend development page responded
+
+Documentation relative links
+Passed
+```
+
+### Repository organization and Git workflow
+
+The supporting architecture, planning, progress, decisions, and development history documentation is organized under `docs/` to avoid redundant root-level planning files. Root [AGENTS.md](../AGENTS.md), [README.md](../README.md), and [.github/copilot-instructions.md](../.github/copilot-instructions.md) remain repository entry points.
+
+Repository state at review:
+
+```text
+branch: master
+commits: none
+remote: none configured
+working tree: foundation and documentation files untracked
+```
+
+The repository has no existing history or remote configuration. The next Git operation will create one focused local baseline commit after explicit-path staging and diff review, followed by a dedicated `feat/m1-ticket-persistence` branch.
