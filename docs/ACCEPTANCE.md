@@ -20,7 +20,7 @@
 | Error handling | Generic 500 and UI/API error states | Exception and UI tests | Passed |
 | Credentials | Environment-only configuration and `.env.example` | Secret scan and ignored `.env` | Passed |
 | Automated tests | Backend pytest and frontend Node tests | 41 backend, 8 frontend tests | Passed |
-| CI | GitHub Actions backend/frontend jobs | Workflow review; local equivalent checks | Partially verified |
+| CI | GitHub Actions backend/frontend jobs configured for uv sync/lock checks, Ruff, pytest, npm ci, frontend lint/test/build and npm production audit | Workflow configuration reviewed; GitHub run status not independently verified | Partially verified |
 | Stale filter mutation refresh | Newest-filter request guards and browser overlap smoke | Unit guard tests and browser status/priority filter smoke | Passed |
 | Concurrent analysis/accept/status | Independent fields and actual browser overlap smoke | Backend concurrent mutation tests and browser acceptance/status smoke | Passed |
 | Analysis failure state | Draftless analysis panel with request error and Close action | Live browser stop-backend failure smoke | Passed |

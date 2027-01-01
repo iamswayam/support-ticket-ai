@@ -17,16 +17,14 @@ This is a local demonstration application, not a production-authenticated deploy
 - [backend/README.md](backend/README.md): backend module
 - [frontend/README.md](frontend/README.md): frontend module
 
-## Current foundation
+## Implemented features
 
-- FastAPI application with `GET /api/health`
-- React/Vite frontend with a backend health indicator
-- SQLite/SQLAlchemy dependency setup
-- Pydantic and email-validator setup
-- Environment configuration templates
-- Ruff and pytest setup
-- npm lint/build setup
-- Secret and generated-data exclusions
+- FastAPI ticket APIs with SQLite/SQLAlchemy persistence
+- Ticket create, list, detail, search, status/priority filters and status updates
+- Dashboard statistics for total, open, resolved and critical tickets
+- Groq-backed structured analysis with a deterministic fallback
+- React dashboard, ticket management and human approval workflow
+- Pydantic validation, environment-only credentials and bounded provider responses
 
 ## Prerequisites
 
@@ -146,7 +144,7 @@ Root `.env.example`:
 - `LLM_MODEL`
 - `LLM_TIMEOUT_SECONDS`
 
-Only LLM configuration is optional for the foundation. Live provider credentials are not required for local testing.
+LLM configuration is optional for local testing. Live provider credentials are not required for mock tests or the deterministic fallback.
 
 Groq defaults:
 
@@ -155,6 +153,8 @@ Groq defaults:
 - `LLM_TIMEOUT_SECONDS=15`
 
 Set `LLM_API_KEY` in the local `.env` only. Do not commit credentials.
+
+`DATABASE_URL` may point to a SQLite file or another SQLAlchemy-compatible database. For local setup, the default is `sqlite:///./support-ticket-ai.db`.
 
 ## Security and limitations
 
