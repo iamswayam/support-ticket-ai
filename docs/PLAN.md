@@ -145,6 +145,8 @@ The fallback is deterministic and clearly labeled. It is not presented as an LLM
 
 ### Milestone 1 - Ticket persistence and APIs
 
+Status: implementation complete; final milestone commit pending human review.
+
 - Implement Ticket model and validation.
 - Implement create/list/detail/status/analysis-accept mutation endpoints.
 - Implement search/filter behavior and dashboard aggregates.

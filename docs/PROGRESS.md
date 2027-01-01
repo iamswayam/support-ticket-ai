@@ -45,10 +45,34 @@ Evidence:
 
 ## Pending milestones
 
-1. Ticket persistence and APIs
+1. Ticket persistence and APIs - implemented; final commit pending review
 2. Ticket dashboard and management UI
 3. AI provider integration and review/accept UI
 4. End-to-end verification and final documentation
+
+## Milestone 1 implementation status
+
+Implementation complete on `feat/m1-ticket-persistence`; changes remain uncommitted pending human review.
+
+- Ticket SQLAlchemy model and SQLite constraints
+- Pydantic create/status/analysis request models
+- Create, list/detail, status update, and accepted-analysis update APIs
+- Combined title/customer-name search and status/priority filters
+- Dashboard aggregate endpoint
+- Isolated in-memory integration tests
+
+Verification:
+
+- Ruff: passed
+- Milestone 1 pytest: 22 passed
+- Live create: passed
+- Live list/search: passed
+- Live status update: passed
+- Live accepted-analysis update: passed
+- Live dashboard stats: passed
+- Live missing-ticket 404: passed
+- Isolated SQLite live smoke: passed
+- Default application SQLite file: absent after smoke cleanup
 
 ## Blockers
 

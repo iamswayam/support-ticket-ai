@@ -141,6 +141,59 @@ Documentation relative links
 Passed
 ```
 
+### Milestone 1 - Ticket persistence and APIs
+
+Affected files:
+
+- `backend/app/database.py`
+- `backend/app/models.py`
+- `backend/app/schemas.py`
+- `backend/app/crud.py`
+- `backend/app/routers/__init__.py`
+- `backend/app/routers/tickets.py`
+- `backend/app/routers/dashboard.py`
+- `backend/app/main.py`
+- `backend/tests/conftest.py`
+- `backend/tests/test_health.py`
+- `backend/tests/test_tickets.py`
+- `backend/README.md`
+
+Implemented:
+
+- SQLAlchemy Ticket model with status, priority, category, summary, timestamps, constraints, and indexes.
+- SQLite session management and `create_all()` startup.
+- Pydantic create, status, accepted-analysis, ticket response, and dashboard response models.
+- Create/list/detail/status/accepted-analysis APIs.
+- Case-insensitive title/customer-name search and combined status/priority filters.
+- Dashboard aggregate counts.
+- In-memory isolated tests for validation, CRUD operations, filtering, status updates, accepted analysis, and dashboard counts.
+
+Verification commands and actual results:
+
+```text
+uv run ruff check .
+All checks passed!
+
+uv run pytest backend/tests/test_health.py backend/tests/test_tickets.py -q
+22 passed
+
+Live backend smoke sequence
+Create: HTTP 201
+List/search: 1 matching ticket
+Status update: Resolved
+Accepted analysis: persistence confirmed
+Dashboard: {"total":1,"open":0,"resolved":1,"critical":0}
+Missing ticket: HTTP 404
+```
+
+The review isolated live smoke verification in a system-temporary SQLite file. It was removed after verification. The default repository SQLite file was absent after cleanup and was never used for ticket smoke rows.
+
+Unresolved:
+
+- No live LLM credentials or provider implementation; this milestone does not add provider calls.
+- The frontend ticket workflows and AI review UI remain for later milestones.
+- Authentication remains intentionally deferred.
+
 ### Baseline commit and feature branch
 
 Actual repository state:

@@ -2,6 +2,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import cors_origins
+from .database import engine
+from .models import Base
+from .routers.dashboard import router as dashboard_router
+from .routers.tickets import router as tickets_router
 
 app = FastAPI(title="Support Ticket AI", version="0.1.0")
 app.add_middleware(
@@ -11,6 +15,10 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+Base.metadata.create_all(bind=engine)
+app.include_router(tickets_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/api/health")
