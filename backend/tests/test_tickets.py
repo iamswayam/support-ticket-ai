@@ -1,5 +1,16 @@
+from datetime import datetime
+
+import app.routers.tickets as tickets_router_module
 import pytest
-from app.models import TicketCategory, TicketPriority, TicketStatus
+from app.models import (
+    Base,
+    Ticket,
+    TicketCategory,
+    TicketPriority,
+    TicketStatus,
+)
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
 
 
 @pytest.fixture
@@ -24,6 +35,12 @@ def test_create_ticket(client, ticket_payload: dict[str, str]) -> None:
     assert body["priority"] is None
     assert body["category"] is None
     assert body["summary"] is None
+    created_at = datetime.fromisoformat(body["created_at"])
+    updated_at = datetime.fromisoformat(body["updated_at"])
+    assert created_at.utcoffset() is not None
+    assert updated_at.utcoffset() is not None
+    assert created_at.utcoffset().total_seconds() == 0
+    assert updated_at.utcoffset().total_seconds() == 0
 
 
 def test_create_rejects_invalid_email(client, ticket_payload: dict[str, str]) -> None:
@@ -261,3 +278,48 @@ def test_dashboard_stats(client, ticket_payload: dict[str, str]) -> None:
     assert response.status_code == 200
     assert response.json() == {"total": 2, "open": 1, "resolved": 1, "critical": 1}
     assert first["status"] == TicketStatus.OPEN.value
+
+
+def test_generic_internal_error(client, ticket_payload: dict[str, str], monkeypatch) -> None:
+    def fail_create_ticket(*args, **kwargs):
+        raise RuntimeError("sensitive internal failure")
+
+    monkeypatch.setattr(tickets_router_module, "create_ticket", fail_create_ticket)
+
+    response = client.post("/api/tickets", json=ticket_payload)
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Internal server error"}
+    assert "sensitive" not in response.text
+
+
+def test_sqlite_ticket_survives_engine_restart(tmp_path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'persistence.db'}"
+    first_engine = create_engine(database_url)
+    Base.metadata.create_all(first_engine)
+    first_session_factory = sessionmaker(bind=first_engine, autoflush=False, autocommit=False)
+
+    with first_session_factory() as session:
+        ticket = Ticket(
+            customer_name="Persistent User",
+            email="persistent@example.com",
+            title="Persistent ticket",
+            description="This ticket should survive a restart.",
+            status=TicketStatus.OPEN,
+        )
+        session.add(ticket)
+        session.commit()
+        ticket_id = ticket.id
+
+    first_engine.dispose()
+
+    second_engine = create_engine(database_url)
+    second_session_factory = sessionmaker(bind=second_engine, autoflush=False, autocommit=False)
+    with second_session_factory() as session:
+        persisted = session.scalar(select(Ticket).where(Ticket.id == ticket_id))
+
+        assert persisted is not None
+        assert persisted.title == "Persistent ticket"
+        assert persisted.status == TicketStatus.OPEN
+
+    second_engine.dispose()

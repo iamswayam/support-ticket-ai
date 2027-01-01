@@ -140,6 +140,29 @@ Reason:
 - A baseline commit preserves the verified foundation and makes subsequent milestone diffs reviewable.
 - Remote push, pull requests, merge, and branch deletion remain outside this task.
 
+## AD-013: Post-review error and timestamp handling
+
+Decision:
+
+Load project `.env` files at backend startup, return a generic JSON 500 response for unexpected exceptions, and normalize ticket timestamps to UTC in API responses.
+
+Reason:
+
+- Local environment configuration must work outside the working directory.
+- Unexpected exceptions must not expose internals.
+- SQLite can return naive timestamp values despite UTC-aware application defaults.
+
+## AD-014: Minimal GitHub Actions CI
+
+Decision:
+
+Run backend Ruff/pytest and frontend npm lint/build in GitHub Actions.
+
+Reason:
+
+- It is the smallest automated quality gate matching the repository's existing tools.
+- It adds no runtime dependency and does not introduce deployment or release automation.
+
 ## AD-012: Isolated test and smoke databases
 
 Decision:

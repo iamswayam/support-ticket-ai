@@ -3,12 +3,13 @@
 ## Current status
 
 - Repository: `D:\ProjectsAI\support-ticket-ai`
-- Branch: `feat/m1-ticket-persistence`
-- Baseline commit: `48a7f350614649e81b62a0920e8c7bb321370eba` (`chore: establish verified project baseline`)
-- Git state: clean; baseline committed
-- Remote: no remote configured
-- Active milestone: Git workflow established; ready for Milestone 1 review
-- Next approved milestone: Milestone 1, ticket persistence and APIs
+- Branch: `fix/m1-review-findings`
+- Baseline commit: `48a7f350614649e81b62a0920e8c7bb321370eba`
+- Git state: review changes uncommitted
+- Remote: `origin` configured to `iamswayam/support-ticket-ai`
+- Main branch: merged through PR #1
+- Active milestone: post-Milestone-1 review corrections
+- Next approved milestone: Milestone 2, ticket UI
 
 ## Completed milestones
 
@@ -45,14 +46,15 @@ Evidence:
 
 ## Pending milestones
 
-1. Ticket persistence and APIs - implemented; final commit pending review
-2. Ticket dashboard and management UI
-3. AI provider integration and review/accept UI
-4. End-to-end verification and final documentation
+1. Ticket persistence and APIs - complete
+2. Post-Milestone-1 review fixes - complete pending approval
+3. Ticket dashboard and management UI
+4. AI provider integration and review/accept UI
+5. End-to-end verification and final documentation
 
 ## Milestone 1 implementation status
 
-Implementation complete on `feat/m1-ticket-persistence`; checkpoint commit `e3393bb` created locally.
+Implementation complete on `main`; checkpoint commit history includes `e3393bb` and merge commit `03f70f7`.
 
 - Ticket SQLAlchemy model and SQLite constraints
 - Pydantic create/status/analysis request models
@@ -74,13 +76,34 @@ Verification:
 - Isolated SQLite live smoke: passed
 - Default application SQLite file: absent after smoke cleanup
 
+## Post-Milestone-1 review status
+
+Reviewed findings classification:
+
+1. Backend `.env` loading: confirmed; fixed with the project-root dotenv loader.
+2. Generic JSON 500 response: confirmed; fixed with a generic exception handler.
+3. SQLite persistence across restarts: confirmed for explicit verification; restart regression test added.
+4. Test isolation: invalid as a defect, but isolation was hardened and explicitly tested.
+5. Outdated Git/project documentation: confirmed; synchronized in this review.
+6. UTC timestamp serialization: confirmed; Pydantic now normalizes naive SQLite timestamps to UTC.
+7. GitHub Actions CI: confirmed; minimal backend and frontend workflow added.
+
+Verification:
+
+- Ruff: passed.
+- Backend suite: 25 passed.
+- Frontend lint: passed.
+- Frontend build: passed.
+- Diff whitespace: passed.
+- No commit or push created for these review fixes.
+
 ## Blockers
 
 - No live LLM credentials have been supplied.
 - Authentication is intentionally deferred.
-- No remote repository is configured.
+- Remote `origin` is configured for `iamswayam/support-ticket-ai`.
 - Human approval and PR merge gates are not applicable until a pull request is requested.
 
 ## Next action
 
-Stop for review. Implement ticket persistence/APIs only after the maintainer approves starting Milestone 1 on `feat/m1-ticket-persistence`.
+Stop for review. No commit or push should be created for the review fixes until the maintainer approves the findings.

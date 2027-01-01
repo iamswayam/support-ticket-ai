@@ -269,3 +269,49 @@ working tree: foundation and documentation files untracked
 ```
 
 The repository has no existing history or remote configuration. The next Git operation will create one focused local baseline commit after explicit-path staging and diff review, followed by a dedicated `feat/m1-ticket-persistence` branch.
+
+### Post-Milestone-1 review
+
+Branch: `fix/m1-review-findings`
+
+Affected source and test files:
+
+- `backend/app/config.py`
+- `backend/app/database.py`
+- `backend/app/main.py`
+- `backend/app/schemas.py`
+- `backend/tests/conftest.py`
+- `backend/tests/test_health.py`
+- `backend/tests/test_tickets.py`
+- `.github/workflows/ci.yml`
+
+Review classifications and actual fixes:
+
+1. `.env` loading: confirmed. Added project-root `python-dotenv` loading for backend configuration and database startup.
+2. Generic JSON 500 response: confirmed. Added an exception handler returning `{"detail":"Internal server error"}` without exception details.
+3. SQLite restart persistence: confirmed as lacking a direct test. Added a regression test that writes a ticket, disposes the engine, recreates it, and reads the same ticket.
+4. Test isolation: the in-memory test setup was already isolated and did not delete application databases. It was hardened by explicitly setting the test `DATABASE_URL`, overriding the session dependency, and asserting the test engine is in-memory.
+5. Documentation/Git state: confirmed. Updated stale branch, remote, merge, and implementation status references.
+6. UTC serialization: confirmed. SQLite reloads naive timestamp values, so Pydantic now normalizes timestamps to timezone-aware UTC before serialization.
+7. GitHub Actions CI: confirmed absent. Added minimal backend Ruff/pytest and frontend lint/build jobs.
+
+Verification commands and actual results:
+
+```text
+uv run ruff check .
+All checks passed!
+
+uv run pytest -q
+25 passed
+
+frontend npm run lint
+Passed
+
+frontend npm run build
+Passed
+
+git diff --check
+Passed
+```
+
+No live external API credentials were used. No application database was deleted or modified by tests or review verification.

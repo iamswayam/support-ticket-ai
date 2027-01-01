@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .config import cors_origins
 from .database import engine
@@ -19,6 +20,12 @@ app.add_middleware(
 Base.metadata.create_all(bind=engine)
 app.include_router(tickets_router)
 app.include_router(dashboard_router)
+
+
+@app.exception_handler(Exception)
+async def internal_server_error(request: Request, exc: Exception) -> JSONResponse:
+    del request, exc
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 @app.get("/api/health")
