@@ -194,6 +194,22 @@ Unresolved:
 - The frontend ticket workflows and AI review UI remain for later milestones.
 - Authentication remains intentionally deferred.
 
+### Milestone 1 checkpoint
+
+The implementation passed the source review and was committed locally as `e3393bb` on `feat/m1-ticket-persistence`.
+
+Verification before commit:
+
+- Ruff: passed.
+- Focused backend tests: 22 passed.
+- Documentation links: passed.
+- Diff whitespace: passed.
+- Live HTTP smoke: passed using a dedicated temporary SQLite database.
+- Default application SQLite file: absent after smoke cleanup.
+- Staged secret/artifact scan: no secrets or generated runtime data staged.
+
+No push or merge was performed.
+
 ### Baseline commit and feature branch
 
 Actual repository state:

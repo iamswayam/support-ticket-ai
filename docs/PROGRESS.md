@@ -52,7 +52,7 @@ Evidence:
 
 ## Milestone 1 implementation status
 
-Implementation complete on `feat/m1-ticket-persistence`; changes remain uncommitted pending human review.
+Implementation complete on `feat/m1-ticket-persistence`; checkpoint commit `e3393bb` created locally.
 
 - Ticket SQLAlchemy model and SQLite constraints
 - Pydantic create/status/analysis request models
