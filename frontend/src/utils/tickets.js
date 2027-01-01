@@ -2,6 +2,19 @@ export const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved']
 export const PRIORITY_OPTIONS = ['Low', 'Medium', 'High', 'Critical']
 export const CATEGORY_OPTIONS = ['Technical', 'Billing', 'Account', 'Other']
 
+export function createRequestGuard() {
+  let sequence = 0
+  return {
+    begin() {
+      sequence += 1
+      return sequence
+    },
+    isLatest(candidate) {
+      return candidate === sequence
+    },
+  }
+}
+
 export function buildTicketQuery({ search = '', status = '', priority = '' } = {}) {
   const params = new URLSearchParams()
   if (search.trim()) params.set('search', search.trim())

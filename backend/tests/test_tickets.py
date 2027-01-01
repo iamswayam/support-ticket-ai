@@ -1,7 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import app.routers.tickets as tickets_router_module
 import pytest
+from app.crud import update_ticket_analysis, update_ticket_status
 from app.models import (
     Base,
     Ticket,
@@ -9,6 +11,7 @@ from app.models import (
     TicketPriority,
     TicketStatus,
 )
+from app.schemas import TicketAnalysisUpdate, TicketStatusUpdate
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
@@ -232,6 +235,41 @@ def test_accept_analysis_persists_reviewed_fields(client, ticket_payload: dict[s
     assert detail.json()["summary"] == body["summary"]
 
 
+def test_status_and_analysis_updates_preserve_one_another(
+    client,
+    ticket_payload: dict[str, str],
+) -> None:
+    ticket_id = client.post("/api/tickets", json=ticket_payload).json()["id"]
+
+    status_response = client.patch(
+        f"/api/tickets/{ticket_id}/status",
+        json={"status": "Resolved"},
+    )
+    analysis_response = client.patch(
+        f"/api/tickets/{ticket_id}/analysis",
+        json={
+            "summary": "Login reset support required.",
+            "category": "Account",
+            "priority": "High",
+        },
+    )
+
+    assert status_response.status_code == 200
+    assert analysis_response.status_code == 200
+
+    status_response = client.patch(
+        f"/api/tickets/{ticket_id}/status",
+        json={"status": "In Progress"},
+    )
+    detail = client.get(f"/api/tickets/{ticket_id}").json()
+
+    assert status_response.status_code == 200
+    assert detail["status"] == "In Progress"
+    assert detail["summary"] == "Login reset support required."
+    assert detail["category"] == "Account"
+    assert detail["priority"] == "High"
+
+
 def test_accept_analysis_rejects_invalid_values(client, ticket_payload: dict[str, str]) -> None:
     ticket_id = client.post("/api/tickets", json=ticket_payload).json()["id"]
 
@@ -291,6 +329,64 @@ def test_generic_internal_error(client, ticket_payload: dict[str, str], monkeypa
     assert response.status_code == 500
     assert response.json() == {"detail": "Internal server error"}
     assert "sensitive" not in response.text
+
+
+def test_concurrent_status_and_analysis_preserve_independent_fields(tmp_path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'concurrent.db'}"
+    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    with session_factory() as session:
+        ticket = Ticket(
+            customer_name="Concurrent User",
+            email="concurrent@example.com",
+            title="Concurrent synthetic ticket",
+            description="Concurrent status and analysis verification.",
+            status=TicketStatus.OPEN,
+        )
+        session.add(ticket)
+        session.commit()
+        ticket_id = ticket.id
+
+    def update_status() -> TicketStatus:
+        with session_factory() as session:
+            ticket = session.scalar(select(Ticket).where(Ticket.id == ticket_id))
+            updated = update_ticket_status(
+                session,
+                ticket,
+                TicketStatusUpdate(status=TicketStatus.RESOLVED),
+            )
+            return updated.status
+
+    def update_analysis() -> str:
+        with session_factory() as session:
+            ticket = session.scalar(select(Ticket).where(Ticket.id == ticket_id))
+            updated = update_ticket_analysis(
+                session,
+                ticket,
+                TicketAnalysisUpdate(
+                    summary="Concurrent analysis accepted.",
+                    category=TicketCategory.ACCOUNT,
+                    priority=TicketPriority.HIGH,
+                ),
+            )
+            return updated.summary
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        status_future = executor.submit(update_status)
+        analysis_future = executor.submit(update_analysis)
+        status_future.result()
+        analysis_future.result()
+
+    with session_factory() as session:
+        ticket = session.scalar(select(Ticket).where(Ticket.id == ticket_id))
+        assert ticket.status == TicketStatus.RESOLVED
+        assert ticket.summary == "Concurrent analysis accepted."
+        assert ticket.category == TicketCategory.ACCOUNT
+        assert ticket.priority == TicketPriority.HIGH
+
+    engine.dispose()
 
 
 def test_sqlite_ticket_survives_engine_restart(tmp_path) -> None:

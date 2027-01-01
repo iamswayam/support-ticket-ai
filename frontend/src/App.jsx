@@ -15,6 +15,7 @@ import {
   formatTimestamp,
   buildTicketQuery,
   validateTicketForm,
+  createRequestGuard,
 } from './utils/tickets'
 import './App.css'
 
@@ -239,6 +240,20 @@ function AnalysisPanel({
   error,
 }) {
   if (!ticket) return null
+  if (!draft) {
+    return (
+      <section className="panel analysis-panel" aria-label="AI analysis review">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">Human review</p>
+            <h2>Analysis for {ticket.title}</h2>
+          </div>
+          <span className="source-badge">Analyzing...</span>
+        </div>
+        <p className="empty-state">Waiting for provider or fallback analysis...</p>
+      </section>
+    )
+  }
 
   return (
     <section className="panel analysis-panel" aria-label="AI analysis review">
@@ -310,16 +325,16 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
-  const requestSequence = useRef(0)
+  const requestSequence = useRef(createRequestGuard())
   const [analyzingId, setAnalyzingId] = useState(null)
   const [analysisTicket, setAnalysisTicket] = useState(null)
   const [analysisDraft, setAnalysisDraft] = useState(null)
   const [analysisError, setAnalysisError] = useState('')
   const [acceptingAnalysis, setAcceptingAnalysis] = useState(false)
-  const analysisSequence = useRef(0)
+  const analysisSequence = useRef(createRequestGuard())
 
   async function loadData() {
-    const sequence = ++requestSequence.current
+    const sequence = requestSequence.current.begin()
     setLoading(true)
     setPageError('')
     try {
@@ -327,34 +342,34 @@ export default function App() {
         fetchTickets(buildTicketQuery({ search, status: statusFilter, priority: priorityFilter })),
         fetchDashboardStats(),
       ])
-      if (sequence !== requestSequence.current) return
+      if (!requestSequence.current.isLatest(sequence)) return
       setTickets(ticketRows)
       setStats(dashboardStats)
     } catch (error) {
-      if (sequence !== requestSequence.current) return
+      if (!requestSequence.current.isLatest(sequence)) return
       setPageError(formatApiError(error))
     } finally {
-      if (sequence === requestSequence.current) setLoading(false)
+      if (requestSequence.current.isLatest(sequence)) setLoading(false)
     }
   }
 
   useEffect(() => {
-    const sequence = ++requestSequence.current
+    const sequence = requestSequence.current.begin()
     Promise.all([
       fetchTickets(buildTicketQuery({ search, status: statusFilter, priority: priorityFilter })),
       fetchDashboardStats(),
     ])
       .then(([ticketRows, dashboardStats]) => {
-        if (sequence !== requestSequence.current) return
+        if (!requestSequence.current.isLatest(sequence)) return
         setTickets(ticketRows)
         setStats(dashboardStats)
       })
       .catch((error) => {
-        if (sequence !== requestSequence.current) return
+        if (!requestSequence.current.isLatest(sequence)) return
         setPageError(formatApiError(error))
       })
       .finally(() => {
-        if (sequence === requestSequence.current) setLoading(false)
+        if (requestSequence.current.isLatest(sequence)) setLoading(false)
       })
   }, [search, statusFilter, priorityFilter])
 
@@ -404,14 +419,14 @@ export default function App() {
   }
 
   async function handleAnalyze(ticket) {
-    const sequence = ++analysisSequence.current
+    const sequence = analysisSequence.current.begin()
     setAnalyzingId(ticket.id)
     setAnalysisTicket(ticket)
     setAnalysisDraft(null)
     setAnalysisError('')
     try {
       const result = await analyzeTicket(ticket.id)
-      if (sequence !== analysisSequence.current) return
+      if (!analysisSequence.current.isLatest(sequence)) return
       setAnalysisDraft({
         summary: result.summary,
         category: result.category,
@@ -420,10 +435,10 @@ export default function App() {
         provider_error: result.provider_error,
       })
     } catch (error) {
-      if (sequence !== analysisSequence.current) return
+      if (!analysisSequence.current.isLatest(sequence)) return
       setAnalysisError(formatApiError(error))
     } finally {
-      if (sequence === analysisSequence.current) setAnalyzingId(null)
+      if (analysisSequence.current.isLatest(sequence)) setAnalyzingId(null)
     }
   }
 
@@ -432,7 +447,7 @@ export default function App() {
   }
 
   function discardAnalysis() {
-    analysisSequence.current += 1
+    analysisSequence.current.begin()
     setAnalysisTicket(null)
     setAnalysisDraft(null)
     setAnalysisError('')
@@ -516,13 +531,7 @@ export default function App() {
           {analysisTicket ? (
             <AnalysisPanel
               ticket={analysisTicket}
-              draft={analysisDraft || {
-                summary: '',
-                category: 'Other',
-                priority: 'Low',
-                source: 'fallback',
-                provider_error: null,
-              }}
+              draft={analysisDraft}
               onDraftChange={updateAnalysisDraft}
               onAccept={acceptAnalysis}
               onDiscard={discardAnalysis}

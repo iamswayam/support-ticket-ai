@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from ..analysis import AnalysisResponse, analyze_ticket
@@ -48,7 +49,7 @@ def get_one(ticket_id: int, db: Session = db_dependency) -> TicketResponse:
 
 @router.post("/{ticket_id}/analyze", response_model=AnalysisResponse)
 async def analyze(ticket_id: int, db: Session = db_dependency) -> AnalysisResponse:
-    ticket = get_ticket(db, ticket_id)
+    ticket = await run_in_threadpool(get_ticket, db, ticket_id)
     if ticket is None:
         raise HTTPException(status_code=404, detail="Ticket not found")
     return await analyze_ticket(ticket)
